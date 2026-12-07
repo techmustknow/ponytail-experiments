@@ -4,6 +4,8 @@ Small, reproducible A/B experiments with [Ponytail](https://github.com/DietrichG
 
 This repo is **not** Ponytail itself. It holds my own side-by-side tests of how Claude Code behaves with and without the Ponytail skill on the same prompt.
 
+More of my projects are listed on my GitHub profile: https://github.com/techmustknow
+
 ## What's in this repo
 
 ```
