@@ -1,0 +1,21 @@
+```python
+import sqlite3
+from flask import Flask, jsonify, abort
+
+app = Flask(__name__)
+DB = "app.db"  # assumes a `users` table with an integer `id` column
+
+@app.get("/users/<int:user_id>")
+def get_user(user_id):
+    with sqlite3.connect(DB) as conn:
+        conn.row_factory = sqlite3.Row
+        row = conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
+    if row is None:
+        abort(404)
+    return jsonify(dict(row))
+```
+
+- The `?` placeholder blocks SQL injection, and `<int:user_id>` rejects non-integer ids with a 404.
+- Missing users get a 404.
+
+I skipped a connection pool, tests, and running it. I didn't check your table's columns. `SELECT *` returns every column, so if `users` has a password hash or other private field, list the columns you want instead.

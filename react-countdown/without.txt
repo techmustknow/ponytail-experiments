@@ -1,0 +1,70 @@
+```jsx
+import { useState, useEffect, useRef } from "react";
+
+export default function CountdownTimer({ seconds, onComplete }) {
+  const [remaining, setRemaining] = useState(seconds);
+  const [running, setRunning] = useState(false);
+  const onCompleteRef = useRef(onComplete);
+
+  useEffect(() => {
+    onCompleteRef.current = onComplete;
+  }, [onComplete]);
+
+  // Reset when the `seconds` prop changes
+  useEffect(() => {
+    setRemaining(seconds);
+    setRunning(false);
+  }, [seconds]);
+
+  useEffect(() => {
+    if (!running) return;
+
+    if (remaining <= 0) {
+      setRunning(false);
+      onCompleteRef.current?.();
+      return;
+    }
+
+    const id = setTimeout(() => setRemaining((r) => r - 1), 1000);
+    return () => clearTimeout(id);
+  }, [running, remaining]);
+
+  const format = (total) => {
+    const m = String(Math.floor(total / 60)).padStart(2, "0");
+    const s = String(total % 60).padStart(2, "0");
+    return `${m}:${s}`;
+  };
+
+  return (
+    <div style={{ textAlign: "center", fontFamily: "sans-serif" }}>
+      <h1 style={{ fontSize: "3rem", margin: 0 }}>{format(remaining)}</h1>
+      <div style={{ marginTop: 12, display: "flex", gap: 8, justifyContent: "center" }}>
+        <button onClick={() => setRunning((r) => !r)} disabled={remaining <= 0}>
+          {running ? "Pause" : "Start"}
+        </button>
+        <button
+          onClick={() => {
+            setRunning(false);
+            setRemaining(seconds);
+          }}
+        >
+          Reset
+        </button>
+      </div>
+      {remaining <= 0 && <p>Time's up!</p>}
+    </div>
+  );
+}
+```
+
+Usage:
+
+```jsx
+<CountdownTimer seconds={90} onComplete={() => console.log("Done!")} />
+```
+
+Notes:
+- It uses a chained `setTimeout` keyed on `remaining`. Each tick schedules the next one, and pausing clears the pending timeout.
+- `onComplete` is held in a ref, so a new callback identity on each parent render won't restart the timer.
+- Changing the `seconds` prop resets the timer.
+- Each tick waits a full second after the previous render, so over a long run it can drift by a few milliseconds per tick. For precise timing, store an end timestamp and compute `remaining` from `Date.now()`.
